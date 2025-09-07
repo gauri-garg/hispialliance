@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Tracker</title>
+<style>
+    /* General Styling */
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+        margin: 0;
+        padding: 20px;
+    }
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+        text-align: center;
+    }
+    .class-section {
+        margin-bottom: 40px;
+    }
+    h2.class-title {
+        background-color: #007bff;
+        color: #fff;
+        padding: 10px;
+        border-radius: 5px;
+    }
+    /* Attendance Tracker Styles */
+    .students {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    .student {
+        width: calc(50% - 10px);
+        padding: 10px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+    .student h3 {
+        margin-top: 0;
+    }
+    .dates label {
+        font-weight: bold;
+    }
+    .dates input[type="radio"] {
+        margin-right: 10px;
+    }
+    button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    .generate-report {
+        background-color: #007bff;
+        color: white;
+    }
+    .generate-report:hover {
+        background-color: #0056b3;
+    }
+    .copy-report {
+        background-color: #28a745;
+        color: white;
+        margin-top: 10px;
+    }
+    .copy-report:hover {
+        background-color: #218838;
+    }
+    /* Report Styles */
+    .report {
+        margin-top: 20px;
+        border-top: 1px solid #ccc;
+        padding-top: 20px;
+    }
+    .report h3 {
+        margin-top: 0;
+        text-align: center;
+    }
+    .report table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    .report th, .report td {
+        padding: 8px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+    .report th {
+        background-color: #f2f2f2;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Attendance Tracker</h1>
+
+    <div class="class-section" id="classHifz">
+        <h2 class="class-title">surgens</h2>
+        <form id="attendanceFormHifz">
+            <div class="students" id="studentsHifz">
+                <!-- Students will be dynamically added here -->
+            </div>
+            <button type="button" class="generate-report" onclick="generateReport('Hifz')">Generate Report</button>
+        </form>
+        <div id="reportHifz" class="report"></div>
+        <button class="copy-report" onclick="copyReport('Hifz')">Copy Report</button>
+    </div>
+
+    <div class="class-section" id="classDars">
+        <h2 class="class-title">special doctors</h2>
+        <form id="attendanceFormDars">
+            <div class="students" id="studentsDars">
+                <!-- Students will be dynamically added here -->
+            </div>
+            <button type="button" class="generate-report" onclick="generateReport('Dars')">Generate Report</button>
+        </form>
+        <div id="reportDars" class="report"></div>
+        <button class="copy-report" onclick="copyReport('Dars')">Copy Report</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const studentsHifz = [
+        { name: "Muhammad Walid", father: "Muhammad Shakeel" },
+        { name: "Muhammad Ahmad", father: "Karamat Ali" },
+        { name: "Muhammad Usman", father: "Muhammad Illyas" },
+        { name: "Muhammad Aman", father: "Muhammad Parvez" },
+        { name: "Muhammad Hammad", father: "Muhammad Parvez" },
+        { name: "Muhammad Mohsin", father: "Muhammad Riaz" },
+        { name: "Muhammad Yaseen", father: "Muhammad Nadeem" },
+        { name: "Ata-ul-Mustafa", father: "Abdul Razaq" },
+        { name: "Muhammad Faizan", father: "Muhammad Arshad" },
+        { name: "Ali Akbar", father: "Muhammad Waqas" },
+        { name: "Muhammad Danial", father: "Muhammad Rafeeq" },
+        { name: "Mujeeb ur Rehman", father: "Khaleeq ur Rehman" },
+        { name: "Muhammad Akash", father: "Muhammad Waqas" },
+        { name: "Saim Ali", father: "Kaleem ul Allah" },
+        { name: "Azeem Ali", father: "Amanda Ali" },
+        { name: "Ahmad Madni", father: "Muhammad Muahtaq Ahmad" },
+        { name: "Abdur Rehman", father: "Muhammad Basheer" },
+        { name: "Muhammad Hamid Azeez", father: "Muhammad Irshad ul Allah" },
+        { name: "Faizan Bilawal", father: "Muhammad Bilawal" },
+        { name: "Hassan Raza", father: "Muhammad Fiaz" },
+        { name: "Muhammad Hashim", father: "Muhammad Azam" }
+    ];
+
+    const studentsDars = [
+        { name: "Fahad Gulbaz", father: "Gulbaz Ahmad" },
+        { name: "Muhammad Hassan Haahmi", father: "Muhammad Yaqoob Hashmi" },
+        { name: "Muhammad Numan", father: "Muhammad Wilayat" },
+        { name: "Khadim Hussain", father: "Muhammad Ashiq" },
+        { name: "Adeel Shabeer", father: "Shabeer Ahmad" },
+        { name: "Muhammad Shehroz", father: "Muhammad Shafeeq" },
+        { name: "Muhammad Abdullah", father: "Muhammad Ramzan" },
+        { name: "Muhammad Fahad", father: "Muhammad Haroon Ahmad" },
+        { name: "Muhammad Mushtaq", father: "Muhammad Ayub" },
+        { name: "Muhammad Arfaat", father: "Muhammad Ashraf" },
+        { name: "Abdur Rehman Toor", father: "Fryad Hussain Toor" },
+        { name: "Muhammad Hassan", father: "Ghulam Qadeer Ahmad" },
+        { name: "Muhammad Badar Alam", father: "Muhammad Umar Zaman Siddiqui" },
+        { name: "Muhammad Jawwad", father: "Abdul Jabbar" },
+        { name: "Jawwad Rabeeb", father: "Muhammad Sarwar" },
+        { name: "Ahmad Raza", father: "Muhammad Imran" },
+        { name: "Arsalan Ali", father: "Shfeeq Ahmad" },
+        { name: "Zohaib Ali", father: "Muneer Ahmad" },
+        { name: "Ahmad Raza", father: "Muhammad Fiaz" },
+        { name: "Noor ul Hassan", father: "Muhammad Shakeel" },
+        { name: "Bilal Fareed", father: "Muhammad Shafeeq" },
+        { name: "Mu'az Ahmad", father: "Muhammad Shehbaz" },
+        { name: "Muhammad Mu'az", father: "Jawed Iqbal" },
+        { name: "Muhammad Faisal", father: "Abbas Ali" },
+        { name: "Ali Hassan", father: "Muhammad Imran" },
+        { name: "Muhammad Fakhar Alam", father: "Muhammad Umar Zaman Siddiqui" },
+        { name: "Muhammad Ibraheem", father: "Muhammad Ghufran" },
+        { name: "Asad Abbas", father: "Abdul Ghaffar" },
+        { name: "Ali Hassan", father: "Muhammad Saeed" },
+        { name: "Shuaib Ali", father: "Muhammad Muneer" }
+    ];
+
+    function addStudents(students, classId) {
+        const studentsContainer = document.getElementById(`students${classId}`);
+        const currentDate = new Date().getDate();
+        const currentDay = new Date().toLocaleString('en-US', { weekday: 'long' });
+
+        students.forEach(student => {
+            const studentDiv = document.createElement("div");
+            studentDiv.className = "student";
+            studentDiv.id = `student-${student.name.replace(/\s/g, '')}`;
+
+            const studentName = document.createElement("h3");
+            studentName.textContent = `${student.name} (Father: ${student.father})`;
+            studentDiv.appendChild(studentName);
+
+            const datesDiv = document.createElement("div");
+            datesDiv.className = "dates";
+
+            const dateDiv = document.createElement("div");
+            dateDiv.className = "date";
+            dateDiv.innerHTML = `
+                <label for="${student.name}-${currentDate}">Date (${currentDay}) ${currentDate}:</label>
+                <input type="radio" name="${student.name}-${currentDate}" value="present"> Present
+                <input type="radio" name="${student.name}-${currentDate}" value="absent"> Absent
+                <input type="radio" name="${student.name}-${currentDate}" value="leave"> Leave
+            `;
+            datesDiv.appendChild(dateDiv);
+
+            studentDiv.appendChild(datesDiv);
+
+            studentsContainer.appendChild(studentDiv);
+        });
+    }
+
+    addStudents(studentsHifz, 'Hifz');
+    addStudents(studentsDars, 'Dars');
+});
+
+function generateReport(classId) {
+    const students = classId === 'Hifz' ? [
+        { name: "Muhammad Walid", father: "Muhammad Shakeel" },
+        { name: "Muhammad Ahmad", father: "Karamat Ali" },
+        { name: "Muhammad Usman", father: "Muhammad Illyas" },
+        { name: "Muhammad Aman", father: "Muhammad Parvez" },
+        { name: "Muhammad Hammad", father: "Muhammad Parvez" },
+        { name: "Muhammad Mohsin", father: "Muhammad Riaz" },
+        { name: "Muhammad Yaseen", father: "Muhammad Nadeem" },
+        { name: "Ata-ul-Mustafa", father: "Abdul Razaq" },
+        { name: "Muhammad Faizan", father: "Muhammad Arshad" },
+        { name: "Ali Akbar", father: "Muhammad Waqas" },
+        { name: "Muhammad Danial", father: "Muhammad Rafeeq" },
+        { name: "Mujeeb ur Rehman", father: "Khaleeq ur Rehman" },
+        { name: "Muhammad Akash", father: "Muhammad Waqas" },
+        { name: "Saim Ali", father: "Kaleem ul Allah" },
+        { name: "Azeem Ali", father: "Amanda Ali" },
+        { name: "Ahmad Madni", father: "Muhammad Muahtaq Ahmad" },
+        { name: "Abdur Rehman", father: "Muhammad Basheer" },
+        { name: "Muhammad Hamid Azeez", father: "Muhammad Irshad ul Allah" },
+        { name: "Faizan Bilawal", father: "Muhammad Bilawal" },
+        { name: "Hassan Raza", father: "Muhammad Fiaz" },
+        { name: "Muhammad Hashim", father: "Muhammad Azam" }
+    ] : [
+        { name: "Fahad Gulbaz", father: "Gulbaz Ahmad" },
+        { name: "Muhammad Hassan Haahmi", father: "Muhammad Yaqoob Hashmi" },
+        { name: "Muhammad Numan", father: "Muhammad Wilayat" },
+        { name: "Khadim Hussain", father: "Muhammad Ashiq" },
+        { name: "Adeel Shabeer", father: "Shabeer Ahmad" },
+        { name: "Muhammad Shehroz", father: "Muhammad Shafeeq" },
+        { name: "Muhammad Abdullah", father: "Muhammad Ramzan" },
+        { name: "Muhammad Fahad", father: "Muhammad Haroon Ahmad" },
+        { name: "Muhammad Mushtaq", father: "Muhammad Ayub" },
+        { name: "Muhammad Arfaat", father: "Muhammad Ashraf" },
+        { name: "Abdur Rehman Toor", father: "Fryad Hussain Toor" },
+        { name: "Muhammad Hassan", father: "Ghulam Qadeer Ahmad" },
+        { name: "Muhammad Badar Alam", father: "Muhammad Umar Zaman Siddiqui" },
+        { name: "Muhammad Jawwad", father: "Abdul Jabbar" },
+        { name: "Jawwad Rabeeb", father: "Muhammad Sarwar" },
+        { name: "Ahmad Raza", father: "Muhammad Imran" },
+        { name: "Arsalan Ali", father: "Shfeeq Ahmad" },
+        { name: "Zohaib Ali", father: "Muneer Ahmad" },
+        { name: "Ahmad Raza", father: "Muhammad Fiaz" },
+        { name: "Noor ul Hassan", father: "Muhammad Shakeel" },
+        { name: "Bilal Fareed", father: "Muhammad Shafeeq" },
+        { name: "Mu'az Ahmad", father: "Muhammad Shehbaz" },
+        { name: "Muhammad Mu'az", father: "Jawed Iqbal" },
+        { name: "Muhammad Faisal", father: "Abbas Ali" },
+        { name: "Ali Hassan", father: "Muhammad Imran" },
+        { name: "Muhammad Fakhar Alam", father: "Muhammad Umar Zaman Siddiqui" },
+        { name: "Muhammad Ibraheem", father: "Muhammad Ghufran" },
+        { name: "Asad Abbas", father: "Abdul Ghaffar" },
+        { name: "Ali Hassan", father: "Muhammad Saeed" },
+        { name: "Shuaib Ali", father: "Muhammad Muneer" }
+    ];
+
+    const currentDate = new Date().getDate();
+    const currentDay = new Date().toLocaleString('en-US', { weekday: 'long' });
+    let presentStudents = [];
+    let absentStudents = [];
+    let leaveStudents = [];
+
+    students.forEach(student => {
+        const presentRadio = document.querySelector(`input[name="${student.name}-${currentDate}"][value="present"]`);
+        const absentRadio = document.querySelector(`input[name="${student.name}-${currentDate}"][value="absent"]`);
+        const leaveRadio = document.querySelector(`input[name="${student.name}-${currentDate}"][value="leave"]`);
+
+        if (presentRadio && presentRadio.checked) {
+            presentStudents.push(student);
+        } else if (absentRadio && absentRadio.checked) {
+            absentStudents.push(student);
+        } else if (leaveRadio && leaveRadio.checked) {
+            leaveStudents.push(student);
+        }
+    });
+
+    const reportDiv = document.getElementById(`report${classId}`);
+    reportDiv.innerHTML = `
+        <h3>Attendance Report for ${currentDay}, July ${currentDate}</h3>
+        <p>Total Students: ${students.length}</p>
+        <p>Present Today: ${presentStudents.length}</p>
+        <p>Absent Today: ${absentStudents.length}</p>
+        <p>Leave Today: ${leaveStudents.length}</p>
+        <h3>Present Students:</h3>
+        <table>
+            <tr><th>Name</th><th>Father's Name</th></tr>
+            ${presentStudents.map(student => `<tr><td>${student.name}</td><td>${student.father}</td></tr>`).join('')}
+        </table>
+        <h3>Absent Students:</h3>
+        <table>
+            <tr><th>Name</th><th>Father's Name</th></tr>
+            ${absentStudents.map(student => `<tr><td>${student.name}</td><td>${student.father}</td></tr>`).join('')}
+        </table>
+        <h3>Leave Students:</h3>
+        <table>
+            <tr><th>Name</th><th>Father's Name</th></tr>
+            ${leaveStudents.map(student => `<tr><td>${student.name}</td><td>${student.father}</td></tr>`).join('')}
+        </table>
+    `;
+}
+
+function copyReport(classId) {
+    const reportDiv = document.getElementById(`report${classId}`);
+    const range = document.createRange();
+    range.selectNode(reportDiv);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand("copy");
+    window.getSelection().removeAllRanges();
+
+    alert(`Report for ${classId} copied to clipboard!`);
+}
+</script>
+</body>
+</html>
